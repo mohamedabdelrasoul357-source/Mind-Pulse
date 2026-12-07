@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحكم الإسورة الذكية - Demo Controller</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      color: #38bdf8;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.92rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    button {
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-normal {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-tremor {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .btn-fall {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .btn-reset {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .status-bar {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+    }
+
+    .status-ok {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .status-err {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid #334155;
+      color: #a5f3fc;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2,
+      .buttons-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>لوحة تحكم الإسورة الذكية (Demo)</h1>
+    <p class="subtitle">إرسال حزم JSON موحدة إلى Webhook أو Backend لاختبار السيناريوهات بأمان</p>
+
+    <div class="field">
+      <label for="serverUrl">رابط الاستقبال (Webhook / Backend POST URL)</label>
+      <input
+        type="text"
+        id="serverUrl"
+        value="https://webhook.site/140ad719-71b1-467b-b88c-febe1def09c0"
+        dir="ltr"
+      />
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="deviceId">معرّف الجهاز (Device ID)</label>
+        <input type="text" id="deviceId" value="bracelet-esp32-01" dir="ltr" />
+      </div>
+      <div class="field">
+        <label for="confidenceInput">نسبة الثقة (Confidence 0 - 1)</label>
+        <input type="number" id="confidenceInput" step="0.01" min="0" max="1" value="0.96" dir="ltr" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="bpmInput">نبض القلب (BPM)</label>
+        <input type="number" id="bpmInput" min="0" max="220" value="76" dir="ltr" />
+      </div>
+      <div class="field">
+        <label for="spo2Input">تشبع الأكسجين (SpO2 %)</label>
+        <input type="number" id="spo2Input" min="0" max="100" value="98" dir="ltr" />
+      </div>
+    </div>
+
+    <div class="buttons-grid">
+      <button class="btn-normal" onclick="triggerScenario('normal-movement', false, 76, 98)">
+        حركة طبيعية (Normal)
+      </button>
+      <button class="btn-tremor" onclick="triggerScenario('abnormal-tremor', false, 98, 96)">
+        رعشة غير طبيعية (Tremor)
+      </button>
+      <button class="btn-fall" onclick="triggerScenario('sudden-fall', true, 118, 94)">
+        سقوط مفاجئ + طوارئ (Panic)
+      </button>
+      <button class="btn-reset" onclick="triggerScenario('normal-movement', false, 75, 98)">
+        إعادة ضبط / إلغاء الطوارئ
+      </button>
+    </div>
+
+    <div class="status-bar" id="statusBox">
+      الحالة: جاهز للإرسال على Webhook...
+    </div>
+
+    <label>آخر حزمة JSON تم إرسالها:</label>
+    <pre id="payloadPreview">{}</pre>
+  </div>
+
+  <script>
+    function buildPayload(label, panicButton, bpm, spo2) {
+      const confRaw = parseFloat(document.getElementById("confidenceInput").value);
+      const confidence = Number.isFinite(confRaw) ? Math.min(1, Math.max(0, confRaw)) : 0.95;
+
+      const customBpm = parseInt(document.getElementById("bpmInput").value, 10);
+      const customSpo2 = parseInt(document.getElementById("spo2Input").value, 10);
+
+      const finalBpm = Number.isFinite(customBpm) ? customBpm : bpm;
+      const finalSpo2 = Number.isFinite(customSpo2) ? customSpo2 : spo2;
+
+      return {
+        device_id: document.getElementById("deviceId").value.trim() || "bracelet-esp32-01",
+        source: "mobile-demo",
+        timestamp: new Date().toISOString(),
+        label: label,
+        confidence: confidence,
+        panic_button: Boolean(panicButton),
+        vitals: {
+          bpm: finalBpm,
+          spo2: finalSpo2,
+          status: "Simulated"
+        },
+        sensors: {
+          acc_x: label === "sudden-fall" ? 14.25 : (label === "abnormal-tremor" ? 4.82 : 0.12),
+          acc_y: label === "sudden-fall" ? -8.40 : (label === "abnormal-tremor" ? -3.91 : -0.05),
+          acc_z: label === "sudden-fall" ? 2.15 : (label === "abnormal-tremor" ? 11.40 : 9.81),
+          ir: 104500,
+          red: 99800
+        }
+      };
+    }
+
+   async function triggerScenario(label, panicButton, defaultBpm, defaultSpo2) {
+      const url = document.getElementById("serverUrl").value.trim();
+      const statusBox = document.getElementById("statusBox");
+      const preview = document.getElementById("payloadPreview");
+
+      const payload = buildPayload(label, panicButton, defaultBpm, defaultSpo2);
+      preview.textContent = JSON.stringify(payload, null, 2);
+
+      if (!url) {
+        statusBox.innerHTML = '<span class="status-err">خطأ:</span> يرجى إدخال رابط الاستقبال أولاً.';
+        return;
+      }
+
+      statusBox.textContent = "جاري إرسال طلب POST...";
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.innerHTML = `<span class="status-ok">تم إرسال الطلب!</span> راجع تبويب Webhook لتأكيد الوصول — الحالة: <strong>${label}</strong> | Panic: <strong>${panicButton}</strong>`;
+      } catch (err) {
+        statusBox.innerHTML = `<span class="status-err">تعذر الإرسال:</span> ${err.message} (تحقق من اتصال الإنترنت).`;
+      }
+    }
+  </script>
+</body>
+</html>
